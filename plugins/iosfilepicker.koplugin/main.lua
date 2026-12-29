@@ -6,6 +6,9 @@ into KOReader's file browser. Each cloud folder is picked once via iOS'
 native UIDocumentPickerViewController; we persist a security-scoped
 bookmark and resolve it on every launch to keep the folder readable.
 
+Also backs the "Import files here" button of the file browser, which
+copies single files into the current folder.
+
 Plugin only loads on iOS — detected via the KO_IOS env var the launcher
 sets in platform/ios/ios_loader.m.
 
@@ -16,6 +19,7 @@ if os.getenv("KO_IOS") ~= "1" then
     return { disabled = true }
 end
 
+local Device = require("device")
 local Dispatcher = require("dispatcher")
 local InfoMessage = require("ui/widget/infomessage")
 local InputDialog = require("ui/widget/inputdialog")
@@ -24,6 +28,8 @@ local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local logger = require("logger")
 local ffi = require("ffi")
 local _ = require("gettext")
+local N_ = _.ngettext
+local T = require("ffi/util").template
 
 ffi.cdef[[
 typedef enum {
@@ -41,6 +47,9 @@ ko_pick_state_t ko_ios_pick_folder_poll(char *out_path, size_t path_cap,
 bool ko_ios_resolve_bookmark(const char *bookmark_b64,
                              char *out_path, size_t path_cap,
                              char *out_error, size_t error_cap);
+
+bool ko_ios_import_start(const char *destination);
+ko_pick_state_t ko_ios_import_poll(int *out_count, char *out_error, size_t error_cap);
 ]]
 
 -- Symbols are statically linked into the launcher executable, so they
@@ -201,6 +210,44 @@ function IOSFilePicker:savePicked(name, path, bookmark_b64)
     UIManager:show(InfoMessage:new{
         text = string.format(_("Added %s. Open it from File browser → Folder shortcuts."), name),
     })
+end
+
+-- "Import files here" in the file browser's plus menu. KOReader already has
+-- this button for Android and shows it if the device can import files.
+-- iOS hands over copies, so this works for iCloud Drive and other providers
+-- as well as for files on the device.
+function Device.canImportFiles() return true end
+
+function Device.importFile(path)
+    if not C.ko_ios_import_start(path) then
+        UIManager:show(InfoMessage:new{ text = _("Picker is already open.") })
+        return
+    end
+
+    local out_count = ffi.new("int[1]")
+    local out_error = ffi.new("char[?]", ERROR_MAX)
+
+    local function poll()
+        local state = C.ko_ios_import_poll(out_count, out_error, ERROR_MAX)
+        if state == C.KO_PICK_PENDING then
+            UIManager:scheduleIn(0.25, poll)
+            return
+        end
+        if state == C.KO_PICK_DONE_CANCEL then
+            return
+        end
+        local FileManager = require("apps/filemanager/filemanager")
+        if FileManager.instance then
+            FileManager.instance:onRefresh()
+        end
+        local count = out_count[0]
+        local text = T(N_("1 file imported.", "%1 files imported.", count), count)
+        if state == C.KO_PICK_DONE_ERROR then
+            text = text .. "\n" .. ffi.string(out_error)
+        end
+        UIManager:show(InfoMessage:new{ text = text })
+    end
+    UIManager:scheduleIn(0.25, poll)
 end
 
 return IOSFilePicker

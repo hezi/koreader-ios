@@ -27,6 +27,9 @@
 #include "lualib.h"
 #include "lauxlib.h"
 
+/* ios_filepicker.m: the file that started the app, or NULL. */
+const char *ko_ios_launch_file(void);
+
 #define LOGNAME "iOS loader"
 #define LANGUAGE "en_US.UTF-8"
 #define LUA_ERROR "failed to run lua chunk: %s\n"
@@ -160,6 +163,15 @@ int main(int argc, char *argv[]) {
         if (retval) {
             fprintf(stderr, LUA_ERROR, lua_tostring(L, -1));
             goto quit;
+        }
+
+        /* Started through "Open in KOReader": open that file. */
+        const char *launchFile = ko_ios_launch_file();
+        if (launchFile) {
+            lua_getglobal(L, "arg");
+            lua_pushstring(L, launchFile);
+            lua_rawseti(L, -2, 1);
+            lua_pop(L, 1);
         }
 
         char buffer[PATH_MAX];
