@@ -58,6 +58,12 @@ targets:
         LD_RUNPATH_SEARCH_PATHS:
           - $(inherited)
           - "@executable_path/app/libs"
+          # KOReader dlopens "libs/libfoo.dylib". iOS only resolves that
+          # against the current directory in development-signed apps; with an
+          # Ad Hoc or Enterprise signature dyld says "relative path not
+          # allowed in hardened program". It does try @rpath/libs/libfoo.dylib
+          # first in every app, and this entry makes that lookup succeed.
+          - "@executable_path/app"
         # Embedded dylibs need this; iOS 14+ enforces it.
         LD_DYLIB_INSTALL_NAME: ""
         # Quiet the noisy override of macOS-isms.
