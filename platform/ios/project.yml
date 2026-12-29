@@ -64,6 +64,12 @@ targets:
           # allowed in hardened program". It does try @rpath/libs/libfoo.dylib
           # first in every app, and this entry makes that lookup succeed.
           - "@executable_path/app"
+        # Lua finds the ko_ios_* functions in the executable at runtime
+        # (ffi.C), so nothing refers to them at link time. A Release build
+        # would hide, strip or drop them, and startup would fail.
+        GCC_SYMBOLS_PRIVATE_EXTERN: NO
+        DEAD_CODE_STRIPPING: NO
+        STRIP_INSTALLED_PRODUCT: NO
         # Embedded dylibs need this; iOS 14+ enforces it.
         LD_DYLIB_INSTALL_NAME: ""
         # Quiet the noisy override of macOS-isms.
