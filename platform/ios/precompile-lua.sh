@@ -19,7 +19,7 @@ if [ $# -lt 1 ] || [ ! -d "$1" ]; then
     exit 1
 fi
 
-TARGET_DIR="$1"
+TARGET_DIR="$(cd "$1" && pwd)"
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 
 # Locate a host luajit. Prefer the one we built ourselves (same LuaJIT
@@ -75,8 +75,11 @@ while IFS= read -r -d '' src; do
         continue
     fi
     tmp="${src}.bc.tmp"
-    if LUA_PATH="${HOST_LUAJIT_SHARE}/?.lua;;" \
-        "${HOST_LUAJIT}" -b "$src" "$tmp" 2>/dev/null; then
+    # Keep the debug info (-g), so that errors come with line numbers. This
+    # also stores the source path, which japanese.koplugin uses to find its
+    # data files: compile from the app dir to keep that path relative.
+    if (cd "$TARGET_DIR" && LUA_PATH="${HOST_LUAJIT_SHARE}/?.lua;;" \
+        "${HOST_LUAJIT}" -bg "${src#"$TARGET_DIR"/}" "$tmp") 2>/dev/null; then
         mv -f "$tmp" "$src"
         count_compiled=$((count_compiled + 1))
     else

@@ -714,6 +714,8 @@ end
     fi
 --]]
 
+local os_proc_available_memory -- iOS only
+
 --- Computes the currently available memory
 ---- @treturn tuple of ints: memavailable, memtotal (or nil, nil on unsupported platforms).
 function util.calcFreeMem()
@@ -765,6 +767,16 @@ function util.calcFreeMem()
             ::continue::
         end
         meminfo:close()
+    elseif os.getenv("KO_IOS") == "1" then
+        if not os_proc_available_memory then
+            local ffi = require("ffi")
+            ffi.cdef("size_t os_proc_available_memory(void);")
+            os_proc_available_memory = ffi.C.os_proc_available_memory
+        end
+        -- What iOS still lets this app allocate, 0 if it doesn't tell.
+        -- Leave a wide margin: in the background, it closes large apps first.
+        memfree = tonumber(os_proc_available_memory())
+        return memfree > 0 and math.floor(memfree * 0.25) or nil, nil
     else
         -- Not on Linux?
         return nil, nil

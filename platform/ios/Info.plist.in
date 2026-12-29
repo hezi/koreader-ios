@@ -99,9 +99,109 @@
                 <string>com.amazon.mobi8-ebook</string>
                 <string>com.amazon.mobi-ebook</string>
                 <string>org.djvu.djvu</string>
+                <string>org.fictionbook.fb2</string>
+                <string>cx.c3.cbz-archive</string>
+                <string>public.zip-archive</string>
                 <string>public.text</string>
                 <string>public.html</string>
             </array>
+        </dict>
+    </array>
+    <!-- iOS has no types for these formats, so without the declarations it
+         doesn't match their files to the list above. -->
+    <key>UTImportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>org.djvu.djvu</string>
+            <key>UTTypeDescription</key>
+            <string>DjVu document</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.data</string>
+                <string>public.content</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>djvu</string>
+                    <string>djv</string>
+                </array>
+                <key>public.mime-type</key>
+                <array>
+                    <string>image/vnd.djvu</string>
+                    <string>image/x-djvu</string>
+                </array>
+            </dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>org.fictionbook.fb2</string>
+            <key>UTTypeDescription</key>
+            <string>FictionBook</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.xml</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>fb2</string>
+                </array>
+                <key>public.mime-type</key>
+                <array>
+                    <string>application/x-fictionbook+xml</string>
+                    <string>text/fb2+xml</string>
+                </array>
+            </dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>com.amazon.mobi-ebook</string>
+            <key>UTTypeDescription</key>
+            <string>Mobipocket book</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.data</string>
+                <string>public.content</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>mobi</string>
+                    <string>prc</string>
+                    <string>azw</string>
+                </array>
+                <key>public.mime-type</key>
+                <array>
+                    <string>application/x-mobipocket-ebook</string>
+                </array>
+            </dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>cx.c3.cbz-archive</string>
+            <key>UTTypeDescription</key>
+            <string>Comic book archive</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.zip-archive</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>cbz</string>
+                </array>
+                <key>public.mime-type</key>
+                <array>
+                    <string>application/vnd.comicbook+zip</string>
+                    <string>application/x-cbz</string>
+                </array>
+            </dict>
         </dict>
     </array>
 </dict>
